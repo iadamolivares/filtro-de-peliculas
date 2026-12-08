@@ -2,9 +2,9 @@ import { useEffect, useState } from "react"
 import "../styles/Home.css"
 import { AuthContext } from "../context/AuthContext"
 import { useContext } from "react"
+import { API_URL } from "../config"
 
-// URL del backend propio (conectado a MongoDB Atlas). Se define en filtro-de-peliculas/.env
-const API_FILMS = `${import.meta.env.VITE_API_URL || "https://filtro-de-peliculas.onrender.com/api"}/films`
+const API_FILMS = `${API_URL}/films`
 
 const Home = () => {
   const [films, setFilms] = useState([])
@@ -13,7 +13,7 @@ const Home = () => {
   const [genre, setGenre] = useState("")
   const [editingId, setEditingId] = useState(null)
 
-  const { token } = useContext(AuthContext)
+  const { token, logoutUser } = useContext(AuthContext)
 
   const fetchFilms = async () => {
     const response = await fetch(API_FILMS, {
@@ -25,6 +25,10 @@ const Home = () => {
     if (response.ok) {
       const info = await response.json()
       setFilms(Array.isArray(info.data) ? info.data : [])
+    } else if (response.status === 401) {
+      // Token vencido o de otra API: se cierra la sesión y vuelve al login
+      alert("Tu sesión venció, vuelve a iniciar sesión")
+      logoutUser()
     } else {
       setFilms([])
     }

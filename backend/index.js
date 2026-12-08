@@ -4,19 +4,42 @@ import dotenv from "dotenv"
 import express from "express"
 import mongoose from "mongoose"
 import cors from "cors"
+import bcrypt from "bcryptjs"
+import jwt from "jsonwebtoken"
 
-// Carga el .env que está en la raíz del proyecto
+// Carga el .env de la raíz del proyecto (en Render las variables vienen de "Environment")
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 dotenv.config({ path: path.resolve(__dirname, "../.env") })
 
 const PORT = process.env.PORT || 3000
 const URI_DB = process.env.URI_DB
+const JWT_SECRET = process.env.JWT_SECRET
+
+for (const [name, value] of Object.entries({ URI_DB, JWT_SECRET })) {
+  if (!value) {
+    console.error(`❌ Falta la variable ${name} (en local: archivo .env; en Render: Environment)`)
+    process.exit(1)
+  }
+}
 
 const app = express()
 app.use(cors())
 app.use(express.json())
 
-// Modelo con los mismos campos que usa el frontend (title, year, genre)
+// ---------- Modelos ----------
+
+const User = mongoose.model(
+  "User",
+  new mongoose.Schema(
+    {
+      name: { type: String, required: true, trim: true },
+      email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+      password: { type: String, required: true }, // guardada cifrada con bcrypt
+    },
+    { versionKey: false, timestamps: true }
+  )
+)
+
 const Film = mongoose.model(
   "Film",
   new mongoose.Schema(
@@ -24,16 +47,70 @@ const Film = mongoose.model(
       title: { type: String, required: true, trim: true },
       year: { type: Number, required: true },
       genre: { type: String, required: true, trim: true },
+      user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
     },
     { versionKey: false, timestamps: true }
   )
 )
 
-// Listar películas (filtros opcionales: ?title=...&genre=...&year=...)
-app.get("/api/films", async (req, res) => {
+// ---------- Usuarios ----------
+
+app.post("/api/users/register", async (req, res) => {
+  try {
+    const { name, email, password } = req.body
+    if (!name || !email || !password) {
+      return res.status(400).json({ error: "Nombre, email y contraseña son obligatorios" })
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ error: "La contraseña debe tener al menos 6 caracteres" })
+    }
+    if (await User.exists({ email: email.toLowerCase().trim() })) {
+      return res.status(409).json({ error: "Ese email ya está registrado" })
+    }
+    const user = await User.create({ name, email, password: await bcrypt.hash(password, 10) })
+    res.status(201).json({
+      data: { _id: user._id, name: user.name, email: user.email },
+      message: "Usuario registrado",
+    })
+  } catch (error) {
+    res.status(400).json({ error: error.message })
+  }
+})
+
+app.post("/api/users/login", async (req, res) => {
+  try {
+    const { email, password } = req.body
+    const user = email && (await User.findOne({ email: email.toLowerCase().trim() }))
+    if (!user || !password || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ error: "Email o contraseña incorrectos" })
+    }
+    const token = jwt.sign({ id: user._id, name: user.name }, JWT_SECRET, { expiresIn: "7d" })
+    res.json({ data: { token }, message: "Sesión iniciada" })
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+})
+
+// Verifica el token "Authorization: Bearer <token>" y guarda el id del usuario en req.userId
+const auth = (req, res, next) => {
+  const [type, token] = (req.headers.authorization || "").split(" ")
+  if (type !== "Bearer" || !token) {
+    return res.status(401).json({ error: "Falta iniciar sesión" })
+  }
+  try {
+    req.userId = jwt.verify(token, JWT_SECRET).id
+    next()
+  } catch {
+    res.status(401).json({ error: "Sesión inválida o vencida, vuelve a iniciar sesión" })
+  }
+}
+
+// ---------- Películas (cada usuario solo ve y modifica las suyas) ----------
+
+app.get("/api/films", auth, async (req, res) => {
   try {
     const { title, genre, year } = req.query
-    const filter = {}
+    const filter = { user: req.userId }
     if (title) filter.title = { $regex: title, $options: "i" }
     if (genre) filter.genre = { $regex: genre, $options: "i" }
     if (year) filter.year = Number(year)
@@ -43,19 +120,27 @@ app.get("/api/films", async (req, res) => {
   }
 })
 
-// Crear película
-app.post("/api/films", async (req, res) => {
+app.post("/api/films", auth, async (req, res) => {
   try {
-    res.status(201).json({ data: await Film.create(req.body), message: "Película agregada" })
+    const { title, year, genre } = req.body
+    const film = await Film.create({ title, year, genre, user: req.userId })
+    res.status(201).json({ data: film, message: "Película agregada" })
   } catch (error) {
     res.status(400).json({ error: error.message })
   }
 })
 
-// Editar película
-app.patch("/api/films/:id", async (req, res) => {
+app.patch("/api/films/:id", auth, async (req, res) => {
   try {
-    const film = await Film.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true })
+    // Solo se pueden cambiar estos campos (nunca el dueño)
+    const changes = {}
+    for (const key of ["title", "year", "genre"]) {
+      if (req.body[key] !== undefined) changes[key] = req.body[key]
+    }
+    const film = await Film.findOneAndUpdate({ _id: req.params.id, user: req.userId }, changes, {
+      new: true,
+      runValidators: true,
+    })
     if (!film) return res.status(404).json({ error: "Película no encontrada" })
     res.json({ data: film, message: "Película actualizada" })
   } catch (error) {
@@ -63,10 +148,9 @@ app.patch("/api/films/:id", async (req, res) => {
   }
 })
 
-// Borrar película
-app.delete("/api/films/:id", async (req, res) => {
+app.delete("/api/films/:id", auth, async (req, res) => {
   try {
-    const film = await Film.findByIdAndDelete(req.params.id)
+    const film = await Film.findOneAndDelete({ _id: req.params.id, user: req.userId })
     if (!film) return res.status(404).json({ error: "Película no encontrada" })
     res.json({ data: film, message: "Película borrada" })
   } catch (error) {
@@ -74,10 +158,7 @@ app.delete("/api/films/:id", async (req, res) => {
   }
 })
 
-if (!URI_DB) {
-  console.error("❌ Falta URI_DB en el archivo .env")
-  process.exit(1)
-}
+// ---------- Arranque ----------
 
 mongoose
   .connect(URI_DB, { dbName: "filtro_peliculas", serverSelectionTimeoutMS: 10000 })

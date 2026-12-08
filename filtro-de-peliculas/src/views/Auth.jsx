@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useContext } from "react"
 import { useNavigate } from "react-router-dom"
 import { AuthContext } from "../context/AuthContext"
+import { API_URL } from "../config"
 
 const Auth = () => {
   const [name, setName] = useState("")
@@ -21,7 +22,7 @@ const Auth = () => {
   const handleSubmit = async (e) => {
     e.preventDefault()
 
-    const urlApi = "https://api-utn-films-zwr2.onrender.com/users"
+    const urlApi = `${API_URL}/users`
 
     const response = await fetch(mode === "register"
       ? `${urlApi}/register`
@@ -36,7 +37,8 @@ const Auth = () => {
     })
 
     if(!response.ok) {
-      alert("Ocurrió un error")
+      const info = await response.json().catch(() => ({}))
+      alert(info.error || "Ocurrió un error")
       return
     }
 
