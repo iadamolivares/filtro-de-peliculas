@@ -91,6 +91,8 @@ const Home = () => {
     setTitle(film.title)
     setYear(film.year)
     setGenre(film.genre)
+    // En pantallas chicas el formulario queda arriba: se lleva al usuario hasta él
+    document.getElementById("form")?.scrollIntoView({ behavior: "smooth", block: "center" })
   }
 
   const handleDeleteFilm = async (id) => {
@@ -124,62 +126,127 @@ const Home = () => {
     setGenre("")
   }
 
+  const filmList = Array.isArray(films) ? films : []
+
   return (
     <>
       <main id="home">
-        <h1>Mis peliculas</h1>
-        <section id="form">
-          <h2>Agregar pelicula</h2>
-          <form onSubmit={handleSubmit}>
-            <input
-              type="text"
-              placeholder="Nombre de la pelicula"
-              onChange={(e) => setTitle(e.target.value)}
-              value={title}
-            />
-            <input
-              type="number"
-              placeholder="Año de estreno"
-              onChange={(e) => setYear(e.target.value)}
-              value={year}
-            />
-            <input
-              type="text"
-              placeholder="Género de la pelicula"
-              onChange={(e) => setGenre(e.target.value)}
-              value={genre}
-            />
-            <button type="submit">{editingId ? "Actualizar pelicula" : "Agregar pelicula"}</button>
-            {editingId && <button type="button" onClick={handleCancelEditingFilm}>Cancelar</button>}
-          </form>
-        </section>
-        <section id="films">
-          {Array.isArray(films) &&
-            films.map((film) => {
-              return (
-                <div key={film._id}>
-                  <h2>{film.title}</h2>
-                  <h3>Año de estreno: {film.year}</h3>
-                  <p>Genero: {film.genre}</p>
-                  <div className="div-btn">
+        <header className="home-hero">
+          <span className="home-kicker">Tu cartelera personal</span>
+          <h1>Mis películas</h1>
+          <p className="home-count">
+            {filmList.length === 0
+              ? "Todavía no hay funciones programadas"
+              : <><strong>{filmList.length}</strong> {filmList.length === 1 ? "título" : "títulos"} en cartelera</>}
+          </p>
+        </header>
+
+        <div className="home-layout">
+          <section id="form" className={`film-form${editingId ? " is-editing" : ""}`}>
+            <h2>{editingId ? "Editar película" : "Agregar película"}</h2>
+            <p className="form-hint">
+              {editingId ? "Cambia los datos y guarda el nuevo corte." : "Suma un estreno a tu cartelera."}
+            </p>
+            <form onSubmit={handleSubmit}>
+              <label>
+                Título
+                <input
+                  className="field"
+                  type="text"
+                  placeholder="Ej: Inception"
+                  onChange={(e) => setTitle(e.target.value)}
+                  value={title}
+                />
+              </label>
+              <label>
+                Año de estreno
+                <input
+                  className="field"
+                  type="number"
+                  placeholder="Ej: 2010"
+                  min="1888"
+                  max="2100"
+                  onChange={(e) => setYear(e.target.value)}
+                  value={year}
+                />
+              </label>
+              <label>
+                Género
+                <input
+                  className="field"
+                  type="text"
+                  placeholder="Ej: Ciencia ficción"
+                  onChange={(e) => setGenre(e.target.value)}
+                  value={genre}
+                />
+              </label>
+              <div className="form-actions">
+                <button type="submit" className={`btn ${editingId ? "btn-gold" : "btn-primary"}`}>
+                  {editingId ? "Guardar cambios" : "Agregar a la cartelera"}
+                </button>
+                {editingId && (
+                  <button type="button" className="btn btn-ghost" onClick={handleCancelEditingFilm}>
+                    Cancelar
+                  </button>
+                )}
+              </div>
+            </form>
+          </section>
+
+          <section id="films" aria-label="Cartelera">
+            {filmList.length === 0 && (
+              <div className="empty-state">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <rect x="6" y="24" width="52" height="34" rx="5" fill="none" stroke="#e50914" strokeWidth="3" />
+                  <path d="M6 14.5 54.5 6l1.7 9.6L7.7 24.1z" fill="none" stroke="#f5c518" strokeWidth="3" strokeLinejoin="round" />
+                  <path d="M26 33v16l13-8z" fill="#f5c518" />
+                </svg>
+                <h3>La sala está vacía</h3>
+                <p>Agrega tu primera película con el formulario y aparecerá aquí como un póster de estreno.</p>
+              </div>
+            )}
+            {filmList.map((film, index) => (
+              <article
+                key={film._id}
+                className={`film-card${editingId === film._id ? " is-editing" : ""}`}
+                style={{ animationDelay: `${Math.min(index, 12) * 60}ms` }}>
+                <div className="poster" style={{ "--hue": posterHue(film.title) }}>
+                  <div className="poster-top">
+                    <span className="poster-year">{film.year}</span>
+                    <span className="poster-badge">Estreno</span>
+                  </div>
+                  <div className="poster-bottom">
+                    <span className="poster-presents">Ahora en cines</span>
+                    <h2>{film.title}</h2>
+                    <span className="poster-genre">{film.genre}</span>
+                  </div>
+                </div>
+                <div className="card-actions">
                   <button
-                    className="btn-update"
+                    className="btn btn-ghost"
                     onClick={() => handleUpdateFilm(film)}>
-                    Actualizar
+                    Editar
                   </button>
                   <button
-                    className="btn-delete"
+                    className="btn btn-danger"
                     onClick={() => handleDeleteFilm(film._id)}>
                     Borrar
                   </button>
-                  </div>
                 </div>
-              )
-            })}
-        </section>
+              </article>
+            ))}
+          </section>
+        </div>
       </main>
     </>
   )
+}
+
+// Color del póster calculado a partir del título: cada película tiene siempre el mismo
+const posterHue = (title = "") => {
+  let hash = 0
+  for (const char of title.toLowerCase()) hash = (hash * 31 + char.charCodeAt(0)) % 360
+  return hash
 }
 
 export { Home } 

@@ -61,50 +61,71 @@ const Auth = () => {
   }
 
   return (
-    <main>
-      <h1>{mode ==="login" ? "Bienvenido, inicia sesión" : "Registrate" }</h1>
-      <form onSubmit={handleSubmit}>
-        {
-          mode === "register" && <input
-            type="text"
-            placeholder="Nombre"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        }
-        <input
-          type="email"
-          placeholder="Correo electrónico"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <div className="cont-password">
-          <input
-            type={showPassword ? "text" : "password"}
-            placeholder="Contraseña"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+    <main className="auth-page">
+      <section className="ticket">
+        <div className="ticket-top">
+          <span className="ticket-kicker">{mode === "login" ? "Admisión general" : "Nuevo espectador"}</span>
+          <h1>{mode === "login" ? "Bienvenido, inicia sesión" : "Regístrate"}</h1>
+          <p className="ticket-sub">
+            {mode === "login"
+              ? "Tu cartelera personal te está esperando."
+              : "Crea tu cuenta y arma tu propia cartelera."}
+          </p>
         </div>
-        {
-          <button
-            type="submit" 
-            disabled={!email || !password}>
-            {
-              mode === "register" ? "Registrate" : "Iniciar sesión"
-            }
-          </button>
-        }
-        <button
-          type="button"
-          onClick={handleRegister}>
+        <div className="ticket-perforation" aria-hidden="true" />
+        <form onSubmit={handleSubmit}>
           {
-            mode === "register"
-              ? "Quiero iniciar sesión"
-              : "Quiero registrame"
+            mode === "register" && <input
+              className="field"
+              type="text"
+              placeholder="Nombre"
+              aria-label="Nombre"
+              autoComplete="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           }
-        </button>
-      </form>
+          <input
+            className="field"
+            type="email"
+            placeholder="Correo electrónico"
+            aria-label="Correo electrónico"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <div className="password-wrap">
+            <input
+              className="field"
+              type={showPassword ? "text" : "password"}
+              placeholder="Contraseña"
+              aria-label="Contraseña"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              className="password-toggle"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}>
+              {showPassword ? "Ocultar" : "Ver"}
+            </button>
+          </div>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={!email || !password}>
+            {mode === "register" ? "Crear mi cuenta" : "Entrar a la sala"}
+          </button>
+          <p className="auth-switch">
+            {mode === "register" ? "¿Ya tienes cuenta? " : "¿Primera vez aquí? "}
+            <button type="button" onClick={handleRegister}>
+              {mode === "register" ? "Inicia sesión" : "Regístrate"}
+            </button>
+          </p>
+        </form>
+      </section>
     </main>
   )
 }

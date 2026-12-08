@@ -1,5 +1,458 @@
-*{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* =========================================================
+   Tema "estreno de cine": sala oscura, telón rojo y
+   luces doradas de marquesina.
+   ========================================================= */
+
+:root {
+  --bg: #0a0708;
+  --bg-elevated: #151012;
+  --surface: #1c1517;
+  --surface-2: #261d20;
+  --border: #3a2c30;
+  --text: #f6f1ea;
+  --text-muted: #b8aca6;
+  --red: #e50914;
+  --red-dark: #b20710;
+  --gold: #f5c518;
+  --gold-soft: #ffd95a;
+  --radius: 14px;
+  --font-display: "Bebas Neue", "Impact", "Arial Narrow", sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--text);
+  background-color: var(--bg);
+  /* Focos de luz sobre la sala */
+  background-image:
+    radial-gradient(ellipse 60% 45% at 50% -5%, rgba(245, 197, 24, 0.16), transparent 70%),
+    radial-gradient(ellipse 45% 60% at 0% 100%, rgba(229, 9, 20, 0.14), transparent 70%),
+    radial-gradient(ellipse 45% 60% at 100% 100%, rgba(229, 9, 20, 0.14), transparent 70%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Grano de película muy sutil */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ---------- Botones ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease,
+    border-color 0.2s ease, color 0.2s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #ff1f2b, var(--red) 55%, var(--red-dark));
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(229, 9, 20, 0.35);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 12px 32px rgba(229, 9, 20, 0.5);
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: #17110a;
+  box-shadow: 0 8px 24px rgba(245, 197, 24, 0.25);
+}
+
+.btn-gold:hover:not(:disabled) {
+  background: var(--gold-soft);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* ---------- Campos de formulario ---------- */
+
+.field {
+  display: block;
+  width: 100%;
+  padding: 13px 16px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field::placeholder {
+  color: #8c7f79;
+}
+
+.field:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(245, 197, 24, 0.15);
+}
+
+/* Quita las flechas del input numérico */
+.field[type="number"]::-webkit-inner-spin-button,
+.field[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.field[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* ---------- Cabecera tipo marquesina ---------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(10, 7, 8, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(245, 197, 24, 0.18);
+}
+
+/* Fila de bombillas de marquesina */
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 4px;
+  background-image: radial-gradient(circle, var(--gold) 1.4px, transparent 2px);
+  background-size: 16px 4px;
+  opacity: 0.7;
+  animation: marquee-lights 1.6s steps(2) infinite;
+}
+
+@keyframes marquee-lights {
+  to {
+    background-position: 8px 0;
+  }
+}
+
+.site-header .header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.brand-name {
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.brand-name span {
+  color: var(--red);
+}
+
+.site-header nav ul {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+}
+
+.nav-link {
+  padding: 9px 16px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- Login / registro: la entrada al cine ---------- */
+
+.auth-page {
+  min-height: calc(100vh - 66px);
+  display: grid;
+  place-items: center;
+  padding: 48px 20px;
+}
+
+.ticket {
+  position: relative;
+  width: min(440px, 100%);
+  background: linear-gradient(160deg, var(--surface-2), var(--surface) 60%);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.ticket-top {
+  padding: 30px 32px 26px;
+  text-align: center;
+  background:
+    linear-gradient(180deg, rgba(229, 9, 20, 0.22), transparent),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 18px, transparent 18px 36px);
+}
+
+.ticket-kicker {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border: 1px solid rgba(245, 197, 24, 0.5);
+  border-radius: 999px;
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.ticket h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 7vw, 3.1rem);
+  letter-spacing: 0.03em;
+  line-height: 0.95;
+}
+
+.ticket-sub {
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* Línea perforada con muescas a los lados */
+.ticket-perforation {
+  position: relative;
+  height: 0;
+  border-top: 2px dashed var(--border);
+  margin: 0 22px;
+}
+
+.ticket-perforation::before,
+.ticket-perforation::after {
+  content: "";
+  position: absolute;
+  top: -15px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.ticket-perforation::before {
+  left: -38px;
+}
+
+.ticket-perforation::after {
+  right: -38px;
+}
+
+.ticket form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 32px 32px;
+}
+
+.ticket form .btn {
+  width: 100%;
+}
+
+.ticket form .btn-primary {
+  margin-top: 6px;
+  padding: 14px;
+  font-size: 1rem;
+}
+
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap .field {
+  padding-right: 76px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  background: rgba(245, 197, 24, 0.1);
+}
+
+.auth-switch {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.auth-switch button {
+  border: none;
+  background: none;
+  color: var(--gold);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- 404 ---------- */
+
+.not-found {
+  min-height: calc(100vh - 66px);
+  display: grid;
+  place-content: center;
+  gap: 14px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.not-found strong {
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 22vw, 11rem);
+  font-weight: 400;
+  line-height: 0.85;
+  color: var(--red);
+  text-shadow: 0 0 40px rgba(229, 9, 20, 0.45);
+}
+
+.not-found h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2.2rem;
+  letter-spacing: 0.04em;
+}
+
+.not-found p {
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.not-found .btn {
+  justify-self: center;
+}
+
+@media (max-width: 560px) {
+  .brand-name {
+    font-size: 1.5rem;
+  }
+  .site-header .header-inner {
+    padding: 12px 16px;
+  }
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .site-header .btn {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .nav-link {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

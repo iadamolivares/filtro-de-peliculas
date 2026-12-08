@@ -1,175 +1,371 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-}
-
-header {
-    background-color: #0f172a;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-header nav ul {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    list-style: none;
-}
-
-header a,
-header button {
-    background-color: #3b82f6;
-    padding: 8px 18px;
-    border: none;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 15px;
-    display: block;
-    font-weight: 600;
-    color: #ffffff;
-    cursor: pointer;
-    transition: all 0.25s ease;
-}
-
-header a:hover,
-header button:hover {
-    background-color: #2563eb;
-    transform: translateY(-2px);
-}
+/* =========================================================
+   Home: "Mis películas" como cartelera de estrenos
+   ========================================================= */
 
 #home {
-    background-color: #f1f5f9;
-    min-height: 100vh;
-    padding: 30px 20px;
-    color: #1e293b;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
 }
 
-#home h1 {
-    text-align: center;
-    margin-bottom: 25px;
-    font-size: 2.2rem;
-    color: #0f172a;
-    letter-spacing: -0.5px;
+/* ---------- Encabezado de la cartelera ---------- */
+
+.home-hero {
+  text-align: center;
+  margin-bottom: 44px;
 }
 
-#home #form {
-    display: block;
-    margin-bottom: 35px;
+.home-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
 }
 
-#form form {
-    background-color: #ffffff;
-    width: 320px;
-    margin: 10px auto;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+.home-kicker::before,
+.home-kicker::after {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
 }
 
-#form h2 {
-    text-align: center;
-    margin-bottom: 15px;
-    color: #0f172a;
-    font-size: 1.3rem;
+.home-hero h1 {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.4rem, 11vw, 6.5rem);
+  line-height: 1.05;
+  padding-top: 0.08em;
+  letter-spacing: 0.03em;
+  background: linear-gradient(180deg, #fff 30%, #d9cfc6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 10px 40px rgba(229, 9, 20, 0.25);
 }
 
-#form form input {
-    display: block;
+.home-count {
+  margin-top: 12px;
+  color: var(--text-muted);
+}
+
+.home-count strong {
+  color: var(--text);
+}
+
+/* ---------- Distribución: formulario + cartelera ---------- */
+
+.home-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 36px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .home-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Formulario ---------- */
+
+.film-form {
+  position: sticky;
+  top: 96px;
+  padding: 26px;
+  background: linear-gradient(160deg, var(--surface-2), var(--surface) 70%);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+}
+
+.film-form.is-editing {
+  border-color: rgba(245, 197, 24, 0.6);
+  box-shadow: var(--shadow-lg), 0 0 0 4px rgba(245, 197, 24, 0.1);
+}
+
+@media (max-width: 900px) {
+  .film-form {
+    position: static;
+    max-width: 480px;
     width: 100%;
-    margin-bottom: 12px;
-    padding: 10px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 14px;
-    outline: none;
-    transition: border-color 0.2s;
-
-}
-
-#form form input:focus {
-    border-color: #3b82f6;
-}
-
-#form form button {
-    width: 100%;
-    border: none;
-    padding: 10px;
-    border-radius: 8px;
-    background-color: #10b981;
-    color: white;
-    font-weight: 600;
-    font-size: 15px;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-#form form button:hover {
-    background-color: #059669;
-}
-
-#home #films {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 20px;
-    max-width: 1200px;
     margin: 0 auto;
-    background-color: transparent;
-    padding: 0;
+  }
 }
 
-#home div {
-    background-color: #ffffff;
-    padding: 20px;
-    text-align: center;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+.film-form h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
 }
 
-#home #films > div:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+.film-form .form-hint {
+  margin: 6px 0 20px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
 
-#home .btn-delete {
-    padding: 8px 16px;
-    margin-top: 15px;
-    margin-right: 5px;
-    border-radius: 8px;
-    border: none;
-    background-color: #ef4444;
-    color: white;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-#home .div-btn {
+.film-form form {
   display: flex;
-gap: 10px;
+  flex-direction: column;
+  gap: 12px;
 }
 
-#home .btn-update {
-    padding: 8px 16px;
-    margin-top: 15px;
-    border-radius: 8px;
-    border: none;
-    background-color: #3b82f6;
-    color: white;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+.film-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
-.btn-delete:hover {
-    background-color: #dc2626;
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
 }
 
-.btn-update:hover {
-    background-color: #2563eb;
+.form-actions .btn {
+  width: 100%;
+  padding: 13px;
+}
+
+/* ---------- Cartelera (pósters) ---------- */
+
+#films {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 28px 22px;
+}
+
+.film-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: card-in 0.5s ease both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.poster {
+  --hue: 0;
+  position: relative;
+  aspect-ratio: 2 / 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 70% at 50% 0%, hsl(var(--hue) 85% 52% / 0.95), transparent 62%),
+    linear-gradient(180deg, hsl(var(--hue) 60% 22%), hsl(var(--hue) 45% 8%) 70%, #050304);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Haces de luz de estreno */
+.poster::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10% 30%;
+  z-index: -1;
+  background:
+    conic-gradient(from 200deg at 50% 0%, transparent 0 20deg, rgba(255, 255, 255, 0.12) 24deg, transparent 30deg 50deg, rgba(255, 255, 255, 0.08) 55deg, transparent 62deg),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 4px);
+  mix-blend-mode: screen;
+}
+
+/* Brillo que cruza el póster al pasar el mouse */
+.poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+}
+
+.film-card:hover .poster {
+  transform: translateY(-6px) rotate(-0.4deg);
+  box-shadow: 0 26px 50px rgba(0, 0, 0, 0.65), 0 0 0 2px var(--gold),
+    0 0 40px hsl(var(--hue) 90% 50% / 0.35);
+}
+
+.film-card:hover .poster::after {
+  transform: translateX(120%);
+}
+
+.film-card.is-editing .poster {
+  box-shadow: 0 0 0 3px var(--gold), 0 0 40px rgba(245, 197, 24, 0.35);
+}
+
+.poster-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.poster-year {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: #17110a;
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+.poster-badge {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.poster-bottom {
+  text-align: center;
+}
+
+.poster-presents {
+  display: block;
+  margin-bottom: 4px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.poster h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+  line-height: 0.92;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+  overflow-wrap: anywhere;
+}
+
+.poster-genre {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.card-actions .btn {
+  padding: 9px 10px;
+  font-size: 0.85rem;
+}
+
+.btn.btn-danger {
+  background: transparent;
+  border-color: rgba(229, 9, 20, 0.55);
+  color: #ff6b72;
+}
+
+.btn.btn-danger:hover:not(:disabled) {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+/* Celular: dos pósters por fila */
+@media (max-width: 560px) {
+  #home {
+    padding: 32px 14px 60px;
+  }
+  .home-hero {
+    margin-bottom: 28px;
+  }
+  #films {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 12px;
+  }
+  .poster {
+    padding: 10px;
+  }
+  .poster h2 {
+    font-size: 1.55rem;
+  }
+  .poster-badge,
+  .poster-presents {
+    display: none;
+  }
+  .poster-genre {
+    font-size: 0.68rem;
+    padding: 3px 9px;
+  }
+  .card-actions .btn {
+    padding: 8px 6px;
+    font-size: 0.8rem;
+  }
+}
+
+/* ---------- Cartelera vacía ---------- */
+
+.empty-state {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  padding: 60px 24px;
+  text-align: center;
+  border: 2px dashed var(--border);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.empty-state svg {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 6px;
+  opacity: 0.9;
+}
+
+.empty-state h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+}
+
+.empty-state p {
+  max-width: 340px;
+  color: var(--text-muted);
 }
