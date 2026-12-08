@@ -369,3 +369,34 @@
   max-width: 340px;
   color: var(--text-muted);
 }
+
+/* ---------- Mensajes y confirmación de borrado ---------- */
+
+.film-form .notice {
+  margin-bottom: 16px;
+}
+
+.card-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: notice-in 0.2s ease both;
+}
+
+.card-confirm p {
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fecaca;
+}
+
+.btn.btn-danger.is-solid {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.btn.btn-danger.is-solid:hover:not(:disabled) {
+  background: var(--red-dark);
+  border-color: var(--red-dark);
+}

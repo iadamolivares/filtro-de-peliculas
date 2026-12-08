@@ -3,6 +3,7 @@ import "../styles/Home.css"
 import { AuthContext } from "../context/AuthContext"
 import { useContext } from "react"
 import { API_URL } from "../config"
+import { Notice } from "../components/Notice"
 
 const API_FILMS = `${API_URL}/films`
 
@@ -12,25 +13,44 @@ const Home = () => {
   const [year, setYear] = useState("")
   const [genre, setGenre] = useState("")
   const [editingId, setEditingId] = useState(null)
+  // Mensaje que se muestra en el panel del formulario (en vez de alert)
+  const [notice, setNotice] = useState(null)
+  // Película que está pidiendo confirmación para borrarse
+  const [confirmingId, setConfirmingId] = useState(null)
 
   const { token, logoutUser } = useContext(AuthContext)
 
+  // Los mensajes de éxito se ocultan solos a los 4 segundos
+  useEffect(() => {
+    if (notice?.type !== "success") return
+    const timer = setTimeout(() => setNotice(null), 4000)
+    return () => clearTimeout(timer)
+  }, [notice])
+
+  // Token vencido o inválido: se cierra la sesión y el login muestra el motivo
+  const expireSession = () => {
+    logoutUser({ type: "info", text: "Tu sesión venció. Vuelve a iniciar sesión para ver tu cartelera." })
+  }
+
   const fetchFilms = async () => {
-    const response = await fetch(API_FILMS, {
-      method: "GET",
-      headers: {
-        authorization: `Bearer ${token}`
+    try {
+      const response = await fetch(API_FILMS, {
+        method: "GET",
+        headers: {
+          authorization: `Bearer ${token}`
+        }
+      })
+      if (response.ok) {
+        const info = await response.json()
+        setFilms(Array.isArray(info.data) ? info.data : [])
+      } else if (response.status === 401) {
+        expireSession()
+      } else {
+        setFilms([])
+        setNotice({ type: "error", text: "No se pudo cargar tu cartelera. Recarga la página para intentarlo de nuevo." })
       }
-    })
-    if (response.ok) {
-      const info = await response.json()
-      setFilms(Array.isArray(info.data) ? info.data : [])
-    } else if (response.status === 401) {
-      // Token vencido o de otra API: se cierra la sesión y vuelve al login
-      alert("Tu sesión venció, vuelve a iniciar sesión")
-      logoutUser()
-    } else {
-      setFilms([])
+    } catch {
+      setNotice({ type: "error", text: "No se pudo conectar con el servidor. Espera unos segundos y recarga la página." })
     }
   }
 
@@ -39,17 +59,18 @@ const Home = () => {
   }, [])
 
   const handleSubmit = async (e) => {
+    e.preventDefault()
+    setNotice(null)
+
+    if (!title.trim() || !String(year).trim() || !genre.trim()) {
+      setNotice({ type: "error", text: "Completa el título, el año y el género de la película." })
+      return
+    }
+
+    const newFilm = { title, year, genre }
+    const urlApi = API_FILMS
+
     try {
-      e.preventDefault()
-
-      // agregar validaciones de input
-
-      const newFilm = { title, year, genre }
-
-
-
-      const urlApi = API_FILMS
-
       const response = await fetch(editingId ? `${urlApi}/${editingId}` : urlApi, {
         method: editingId ? "PATCH" : "POST",
         headers: {
@@ -59,34 +80,40 @@ const Home = () => {
         body: JSON.stringify(newFilm)
       })
 
-
-      if (response.ok) {
-        const info = await response.json()
-        if (!editingId) {
-          setFilms((prev) => (Array.isArray(prev) ? [...prev, info.data] : [info.data]))
-          alert("Pelicula agregada exitosamente")
-        } else {
-          setFilms((prev) =>
-            Array.isArray(prev)
-              ? prev.map((film) => (film._id === editingId ? info.data : film))
-              : []
-          )
-          alert("Pelicula actualizada exitosamente")
-        }
-      } else {
-        const info = await response.json().catch(() => ({}))
-        alert(`No se pudo guardar la pelicula: ${info.error || response.status}`)
+      if (response.status === 401) {
+        expireSession()
         return
+      }
+
+      const info = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        setNotice({ type: "error", text: `No se pudo guardar la película: ${info.error || response.status}` })
+        return
+      }
+
+      if (!editingId) {
+        setFilms((prev) => (Array.isArray(prev) ? [...prev, info.data] : [info.data]))
+        setNotice({ type: "success", text: `"${info.data.title}" se agregó a tu cartelera.` })
+      } else {
+        setFilms((prev) =>
+          Array.isArray(prev)
+            ? prev.map((film) => (film._id === editingId ? info.data : film))
+            : []
+        )
+        setNotice({ type: "success", text: `"${info.data.title}" se actualizó.` })
       }
 
       handleResetForm()
       setEditingId(null)
-    } catch (error) {
-      console.log(error)
+    } catch {
+      setNotice({ type: "error", text: "No se pudo conectar con el servidor. Inténtalo de nuevo en unos segundos." })
     }
   }
 
   const handleUpdateFilm = (film) => {
+    setConfirmingId(null)
+    setNotice(null)
     setEditingId(film._id)
     setTitle(film.title)
     setYear(film.year)
@@ -95,23 +122,31 @@ const Home = () => {
     document.getElementById("form")?.scrollIntoView({ behavior: "smooth", block: "center" })
   }
 
-  const handleDeleteFilm = async (id) => {
-    if (confirm("Está seguro que quiere borrar la pelicula?")) {
-      const urlApi = `${API_FILMS}/${id}`
-      const response = await fetch(urlApi, {
+  const handleDeleteFilm = async (film) => {
+    setConfirmingId(null)
+    try {
+      const response = await fetch(`${API_FILMS}/${film._id}`, {
         method: "DELETE",
         headers: {
           authorization: `Bearer ${token}`
         }
       })
 
-      if (response.ok) {
-        const info = await response.json()
-        alert(info.message)
-        fetchFilms()
+      if (response.status === 401) {
+        expireSession()
+        return
       }
-    } else {
-      alert("ok, ten cuidadito...")
+
+      if (response.ok) {
+        setFilms((prev) => prev.filter((f) => f._id !== film._id))
+        if (editingId === film._id) handleCancelEditingFilm()
+        setNotice({ type: "success", text: `"${film.title}" se borró de tu cartelera.` })
+      } else {
+        const info = await response.json().catch(() => ({}))
+        setNotice({ type: "error", text: `No se pudo borrar la película: ${info.error || response.status}` })
+      }
+    } catch {
+      setNotice({ type: "error", text: "No se pudo conectar con el servidor. Inténtalo de nuevo en unos segundos." })
     }
   }
 
@@ -147,6 +182,7 @@ const Home = () => {
             <p className="form-hint">
               {editingId ? "Cambia los datos y guarda el nuevo corte." : "Suma un estreno a tu cartelera."}
             </p>
+            <Notice notice={notice} onClose={() => setNotice(null)} />
             <form onSubmit={handleSubmit}>
               <label>
                 Título
@@ -221,18 +257,36 @@ const Home = () => {
                     <span className="poster-genre">{film.genre}</span>
                   </div>
                 </div>
-                <div className="card-actions">
-                  <button
-                    className="btn btn-ghost"
-                    onClick={() => handleUpdateFilm(film)}>
-                    Editar
-                  </button>
-                  <button
-                    className="btn btn-danger"
-                    onClick={() => handleDeleteFilm(film._id)}>
-                    Borrar
-                  </button>
-                </div>
+                {confirmingId === film._id ? (
+                  <div className="card-confirm" role="group" aria-label={`Confirmar borrado de ${film.title}`}>
+                    <p>¿Borrar esta película?</p>
+                    <div className="card-actions">
+                      <button
+                        className="btn btn-ghost"
+                        onClick={() => setConfirmingId(null)}>
+                        No
+                      </button>
+                      <button
+                        className="btn btn-danger is-solid"
+                        onClick={() => handleDeleteFilm(film)}>
+                        Sí, borrar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="card-actions">
+                    <button
+                      className="btn btn-ghost"
+                      onClick={() => handleUpdateFilm(film)}>
+                      Editar
+                    </button>
+                    <button
+                      className="btn btn-danger"
+                      onClick={() => setConfirmingId(film._id)}>
+                      Borrar
+                    </button>
+                  </div>
+                )}
               </article>
             ))}
           </section>

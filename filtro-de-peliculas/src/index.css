@@ -160,6 +160,95 @@ input {
   appearance: textfield;
 }
 
+/* ---------- Mensajes en la página (reemplazan a los alert) ---------- */
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: left;
+  animation: notice-in 0.25s ease both;
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.notice p {
+  flex: 1;
+  padding-top: 1px;
+}
+
+.notice-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.notice-close {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 1.2rem;
+  line-height: 1;
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+.notice-close:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.notice-success {
+  background: rgba(34, 197, 94, 0.1);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #bbf7d0;
+}
+
+.notice-success .notice-icon {
+  background: #22c55e;
+  color: #052e14;
+}
+
+.notice-error {
+  background: rgba(229, 9, 20, 0.12);
+  border-color: rgba(229, 9, 20, 0.55);
+  color: #fecaca;
+}
+
+.notice-error .notice-icon {
+  background: var(--red);
+  color: #fff;
+}
+
+.notice-info {
+  background: rgba(245, 197, 24, 0.1);
+  border-color: rgba(245, 197, 24, 0.45);
+  color: #fde68a;
+}
+
+.notice-info .notice-icon {
+  background: var(--gold);
+  color: #17110a;
+}
+
 /* ---------- Cabecera tipo marquesina ---------- */
 
 .site-header {
